@@ -2,8 +2,8 @@ const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const pool = require('./db');
-const { HttpError, methodNotAllowed } = require('./http');
-const { MAX_PHOTO_SIZE } = require('./photos');
+const { HttpError, methodNotAllowed, wantsHtml, htmlPage, esc } = require('./http');
+const { MAX_PHOTO_SIZE, savePhoto, deletePhoto } = require('./photos');
 
 const router = express.Router();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -31,12 +31,56 @@ async function findItem(id) {
     return rows[0];
 }
 
+function requireMultipart(req) {
+    if (!req.is('multipart/form-data')) {
+        throw new HttpError(415, 'unsupported_media_type', 'Очікується multipart/form-data');
+    }
+}
+
 router.route('/items')
     .get(async (req, res) => {
         const { rows } = await pool.query('SELECT * FROM items ORDER BY created_at, id');
         res.json(rows.map((row) => toJson(req, row)));
     })
-    .all(methodNotAllowed(['GET']));
+    .post(upload.single('photo'), async (req, res) => {
+        requireMultipart(req);
+
+        const name = String(req.body.name ?? '').trim();
+        if (!name) throw new HttpError(400, 'name_required', 'Назва є обов\'язковою');
+        if (name.length > 200) throw new HttpError(400, 'name_too_long', 'Назва довша за 200 символів');
+        const description = String(req.body.description ?? '').trim() || null;
+
+        // Порожній <input type="file"> браузер теж надсилає, але з розміром 0 — ігноруємо його
+        let photoFile = null;
+        if (req.file && req.file.size > 0) {
+            photoFile = await savePhoto(req.app.locals.photoDir, req.file.buffer);
+            if (!photoFile) {
+                throw new HttpError(415, 'unsupported_media_type', 'Файл не є зображенням JPEG, PNG, GIF або WebP');
+            }
+        }
+
+        let row;
+        try {
+            const result = await pool.query(
+                'INSERT INTO items (name, description, photo_file) VALUES ($1, $2, $3) RETURNING *',
+                [name, description, photoFile],
+            );
+            row = result.rows[0];
+        } catch (err) {
+            await deletePhoto(req.app.locals.photoDir, photoFile); // не лишаємо «сирітське» фото
+            throw err;
+        }
+
+        res.location(`/items/${row.id}`);
+        if (wantsHtml(req)) {
+            return res.status(201).type('html').send(htmlPage('Річ зареєстровано',
+                `<p>ID: <code>${esc(row.id)}</code></p>
+         <p>Назва: ${esc(row.name)}</p>
+         <p><a href="/items/${row.id}">Дані речі (JSON)</a></p>`));
+        }
+        res.status(201).json(toJson(req, row));
+    })
+    .all(methodNotAllowed(['GET', 'POST']));
 
 router.route('/items/:id')
     .get(async (req, res) => {
