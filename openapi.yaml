@@ -2,4 +2,112 @@ openapi: 3.0.3
 info:
   title: Сервіс інвентаризації
   version: 1.0.0
-paths: {}
+  description: Облік речей кафедри. Фото зберігаються як файли, дані — у PostgreSQL.
+servers:
+  - url: http://localhost:3000
+paths:
+  /forms/register:
+    get:
+      summary: Форма реєстрації речі
+      responses:
+        '200':
+          description: HTML-форма
+          content:
+            text/html:
+              schema: { type: string }
+        '405': { $ref: '#/components/responses/Error' }
+  /forms/search:
+    get:
+      summary: Форма пошуку речі
+      responses:
+        '200':
+          description: HTML-форма
+          content:
+            text/html:
+              schema: { type: string }
+        '405': { $ref: '#/components/responses/Error' }
+  /items:
+    get:
+      summary: Перелік усіх речей
+      responses:
+        '200':
+          description: Масив речей
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Item' }
+        '405': { $ref: '#/components/responses/Error' }
+    post:
+      summary: Зареєструвати річ (назва обов'язкова, фото необов'язкове)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, maxLength: 200 }
+                description: { type: string }
+                photo: { type: string, format: binary }
+      responses:
+        '201':
+          description: Створено. Посилання на річ у заголовку Location
+          headers:
+            Location:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Item' }
+            text/html:
+              schema: { type: string }
+        '400': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+  /items/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      summary: Інформація про одну річ
+      responses:
+        '200':
+          description: Річ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Item' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+    patch:
+      summary: Змінити назву та/або опис
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                name: { type: string, maxLength: 200 }
+                description: { type: string, nullable: true }
+      responses:
+        '200':
+          description: Оновлена річ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Item' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+    delete:
+      summary: Видалити річ разом з фото
+      responses:
+        '204': { description: Видалено, тіло відповіді відсутнє }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+  /items/{id}/photo:
+    parameters:
