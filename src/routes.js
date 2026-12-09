@@ -1,3 +1,4 @@
+const fs = require('fs/promises');
 const express = require('express');
 const multer = require('multer');
 const path = require('path');
@@ -132,5 +133,50 @@ router.route('/items/:id')
         res.json(toJson(req, rows[0]));
     })
     .all(methodNotAllowed(['GET', 'PATCH']));
+
+router.route('/items/:id/photo')
+    .get(async (req, res) => {
+        const row = await findItem(req.params.id);
+        if (!row.photo_file) throw new HttpError(404, 'photo_not_found', 'У речі немає фото');
+
+        const file = path.join(req.app.locals.photoDir, row.photo_file);
+        try {
+            await fs.access(file);
+        } catch {
+            throw new HttpError(404, 'photo_not_found', 'Файл фото відсутній на диску');
+        }
+        
+        res.set('X-Content-Type-Options', 'nosniff');
+        return res.sendFile(file);
+    })
+    .put(upload.single('photo'), async (req, res) => {
+        requireMultipart(req);
+        const row = await findItem(req.params.id);
+        const dir = req.app.locals.photoDir;
+
+        if (!req.file || req.file.size === 0) {
+            throw new HttpError(400, 'photo_required', 'Додайте файл у полі photo');
+        }
+        const newFile = await savePhoto(dir, req.file.buffer);
+        if (!newFile) {
+            throw new HttpError(415, 'unsupported_media_type', 'Файл не є зображенням JPEG, PNG, GIF або WebP');
+        }
+
+        let updated;
+        try {
+            const result = await pool.query(
+                'UPDATE items SET photo_file = $1, updated_at = now() WHERE id = $2 RETURNING *',
+                [newFile, row.id],
+            );
+            updated = result.rows[0];
+        } catch (err) {
+            await deletePhoto(dir, newFile);
+            throw err;
+        }
+
+        await deletePhoto(dir, row.photo_file); 
+        res.json(toJson(req, updated));
+    })
+    .all(methodNotAllowed(['GET', 'PUT']));
 
 module.exports = router;
