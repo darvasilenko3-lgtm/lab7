@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+      - "127.0.0.1:9229:9229"
+    volumes:
+      - ./:/app                 # bind mount: зміни коду одразу видно в контейнері
+      - /app/node_modules       # анонімний том, щоб не затирати node_modules з образу
+      - photos:/data/photos     # фото переживають перезапуск контейнерів
+    command: sh -c "exec npx nodemon --inspect=0.0.0.0:9229 src/index.js --host $$SERVER_HOST --port $$SERVER_PORT --photo-dir $$PHOTO_DIR"
+
+volumes:
+  pgdata:
+  photos:
