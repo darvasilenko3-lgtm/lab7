@@ -2,6 +2,8 @@ require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 const { Command } = require('commander');
+const createApp = require('./app');
+const pool = require('./db');
 
 const program = new Command()
     .name('inventory-service')
@@ -19,4 +21,13 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 
 const photoDir = path.resolve(rawDir);
 fs.mkdirSync(photoDir, { recursive: true });
-console.log(`Параметри OK: ${host}:${port}, фото: ${photoDir}`);
+
+const server = createApp({ photoDir }).listen(port, host, () => {
+    console.log(`Сервер: http://${host}:${port}  (фото: ${photoDir})`);
+});
+
+function shutdown() {
+    server.close(() => pool.end().then(() => process.exit(0)));
+}
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
