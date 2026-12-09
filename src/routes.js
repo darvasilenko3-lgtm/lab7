@@ -37,6 +37,10 @@ function requireMultipart(req) {
     }
 }
 
+router.route('/forms/register')
+    .get((req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'register.html')))
+    .all(methodNotAllowed(['GET']));
+
 router.route('/items')
     .get(async (req, res) => {
         const { rows } = await pool.query('SELECT * FROM items ORDER BY created_at, id');
@@ -50,7 +54,7 @@ router.route('/items')
         if (name.length > 200) throw new HttpError(400, 'name_too_long', 'Назва довша за 200 символів');
         const description = String(req.body.description ?? '').trim() || null;
 
-        // Порожній <input type="file"> браузер теж надсилає, але з розміром 0 — ігноруємо його
+
         let photoFile = null;
         if (req.file && req.file.size > 0) {
             photoFile = await savePhoto(req.app.locals.photoDir, req.file.buffer);
@@ -67,7 +71,7 @@ router.route('/items')
             );
             row = result.rows[0];
         } catch (err) {
-            await deletePhoto(req.app.locals.photoDir, photoFile); // не лишаємо «сирітське» фото
+            await deletePhoto(req.app.locals.photoDir, photoFile); 
             throw err;
         }
 
