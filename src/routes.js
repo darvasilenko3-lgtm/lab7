@@ -187,4 +187,32 @@ router.route('/items/:id/photo')
     })
     .all(methodNotAllowed(['GET', 'PUT']));
 
+router.route('/forms/search')
+    .get((req, res) => res.sendFile(path.join(PUBLIC_DIR, 'search.html')))
+    .all(methodNotAllowed(['GET']));
+
+router.route('/search')
+    .get(async (req, res) => {
+        const id = typeof req.query.id === 'string' ? req.query.id.trim() : '';
+        if (!id) throw new HttpError(400, 'id_required', 'Вкажіть ID речі');
+
+        const withPhoto = Object.prototype.hasOwnProperty.call(req.query, 'includePhoto');
+
+        const row = await findItem(id);
+        const item = toJson(req, row);
+        if (!withPhoto) delete item.photo_url;
+
+        if (wantsHtml(req)) {
+            const img = withPhoto && item.photo_url
+                ? `<p><img src="${esc(item.photo_url)}" alt="Фото речі" style="max-width:300px"></p>`
+                : '';
+            return res.type('html').send(htmlPage('Результат пошуку',
+                `<p>ID: <code>${esc(row.id)}</code></p>
+         <p>Назва: ${esc(row.name)}</p>
+         <p>Опис: ${esc(row.description ?? '—')}</p>${img}`));
+        }
+        res.json(item);
+    })
+    .all(methodNotAllowed(['GET']));
+
 module.exports = router;
