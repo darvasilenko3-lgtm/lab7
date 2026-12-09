@@ -37,6 +37,12 @@ function requireMultipart(req) {
     }
 }
 
+function requireJson(req) {
+    if (!req.is('application/json')) {
+        throw new HttpError(415, 'unsupported_media_type', 'Очікується application/json');
+    }
+}
+
 router.route('/forms/register')
     .get((req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'register.html')))
     .all(methodNotAllowed(['GET']));
@@ -91,6 +97,40 @@ router.route('/items/:id')
         const row = await findItem(req.params.id);
         res.json(toJson(req, row));
     })
-    .all(methodNotAllowed(['GET']));
+    .patch(async (req, res) => {
+        requireJson(req);
+        const current = await findItem(req.params.id);
+        const body = req.body;
+
+        if (!body || typeof body !== 'object' || Array.isArray(body)) {
+            throw new HttpError(400, 'invalid_body', 'Очікується JSON-об\'єкт');
+        }
+        const unknown = Object.keys(body).filter((k) => k !== 'name' && k !== 'description');
+        if (unknown.length) throw new HttpError(400, 'unknown_field', `Невідомі поля: ${unknown.join(', ')}`);
+
+        let name = current.name;
+        if ('name' in body) {
+            if (typeof body.name !== 'string' || !body.name.trim()) {
+                throw new HttpError(400, 'name_required', 'Назва не може бути порожньою');
+            }
+            if (body.name.trim().length > 200) throw new HttpError(400, 'name_too_long', 'Назва довша за 200 символів');
+            name = body.name.trim();
+        }
+
+        let description = current.description;
+        if ('description' in body) {
+            if (body.description !== null && typeof body.description !== 'string') {
+                throw new HttpError(400, 'invalid_description', 'Опис має бути рядком або null');
+            }
+            description = body.description?.trim() || null;
+        }
+
+        const { rows } = await pool.query(
+            'UPDATE items SET name = $1, description = $2, updated_at = now() WHERE id = $3 RETURNING *',
+            [name, description, current.id],
+        );
+        res.json(toJson(req, rows[0]));
+    })
+    .all(methodNotAllowed(['GET', 'PATCH']));
 
 module.exports = router;
