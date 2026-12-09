@@ -1,7 +1,7 @@
-const fs = require('fs/promises');
 const express = require('express');
 const multer = require('multer');
 const path = require('path');
+const fs = require('fs/promises');
 const pool = require('./db');
 const { HttpError, methodNotAllowed, wantsHtml, htmlPage, esc } = require('./http');
 const { MAX_PHOTO_SIZE, savePhoto, deletePhoto } = require('./photos');
@@ -44,9 +44,11 @@ function requireJson(req) {
     }
 }
 
+
 router.route('/forms/register')
     .get((req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'register.html')))
     .all(methodNotAllowed(['GET']));
+
 
 router.route('/items')
     .get(async (req, res) => {
@@ -93,6 +95,7 @@ router.route('/items')
     })
     .all(methodNotAllowed(['GET', 'POST']));
 
+
 router.route('/items/:id')
     .get(async (req, res) => {
         const row = await findItem(req.params.id);
@@ -132,7 +135,13 @@ router.route('/items/:id')
         );
         res.json(toJson(req, rows[0]));
     })
-    .all(methodNotAllowed(['GET', 'PATCH']));
+    .delete(async (req, res) => {
+        const row = await findItem(req.params.id);
+        await pool.query('DELETE FROM items WHERE id = $1', [row.id]);
+        await deletePhoto(req.app.locals.photoDir, row.photo_file);
+        res.status(204).end();
+    })
+    .all(methodNotAllowed(['GET', 'PATCH', 'DELETE']));
 
 router.route('/items/:id/photo')
     .get(async (req, res) => {
@@ -145,7 +154,6 @@ router.route('/items/:id/photo')
         } catch {
             throw new HttpError(404, 'photo_not_found', 'Файл фото відсутній на диску');
         }
-        
         res.set('X-Content-Type-Options', 'nosniff');
         return res.sendFile(file);
     })
