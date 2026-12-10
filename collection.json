@@ -9,6 +9,17 @@
   "item": [
     {
       "name": "реєстрація з фото",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -43,6 +54,17 @@
     },
     {
       "name": "реєстрація без фото",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -70,6 +92,17 @@
     },
     {
       "name": "реєстрація без назви",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -98,6 +131,17 @@
     },
     {
       "name": "реєстрація JSON",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"415 Unsupported Media Type\", () => pm.response.to.have.status(415));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -124,6 +168,17 @@
     },
     {
       "name": "файл не зображення",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"415 Unsupported Media Type\", () => pm.response.to.have.status(415));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -139,7 +194,7 @@
               "key": "photo",
               "type": "file",
               "src": [
-                "/C:/Users/Lenovo/lab7/test.txt"
+                "test.txt"
               ]
             }
           ]
@@ -158,6 +213,17 @@
     },
     {
       "name": "файл завеликий",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"413 Payload Too Large\", () => pm.response.to.have.status(413));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -173,7 +239,7 @@
               "key": "photo",
               "type": "file",
               "src": [
-                "/C:/Users/Lenovo/Desktop/Snake_River_(5mb).jpg"
+                "big.photo.jpg"
               ]
             }
           ]
@@ -192,6 +258,17 @@
     },
     {
       "name": "список речей",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -209,6 +286,17 @@
     },
     {
       "name": "одна річ",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -227,6 +315,17 @@
     },
     {
       "name": "некоректний ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -245,6 +344,17 @@
     },
     {
       "name": "річ не знайдено",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -263,6 +373,17 @@
     },
     {
       "name": "зміна назви",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "PATCH",
         "header": [],
@@ -290,6 +411,17 @@
     },
     {
       "name": "порожня назва",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "PATCH",
         "header": [],
@@ -316,7 +448,18 @@
       "response": []
     },
     {
-      "name": "PATCH з forn-data",
+      "name": "PATCH з form-data",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"415 Unsupported Media Type\", () => pm.response.to.have.status(415));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "PATCH",
         "header": [],
@@ -345,6 +488,17 @@
     },
     {
       "name": "отримати фото",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -364,6 +518,17 @@
     },
     {
       "name": "фото відсутнє",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -383,6 +548,17 @@
     },
     {
       "name": "заміна фото",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "PUT",
         "header": [],
@@ -393,7 +569,7 @@
               "key": "photo",
               "type": "file",
               "src": [
-                "/C:/Users/Lenovo/Desktop/Без названия.jpg"
+                "photo2.jpg"
               ]
             }
           ]
@@ -414,6 +590,17 @@
     },
     {
       "name": "заміна без файлу",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"415 Unsupported Media Type\", () => pm.response.to.have.status(415));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "PUT",
         "header": [],
@@ -443,6 +630,17 @@
     },
     {
       "name": "метод не підримується",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"405 Method Not Allowed\", () => pm.response.to.have.status(405));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "DELETE",
         "header": [],
@@ -460,17 +658,28 @@
     },
     {
       "name": "видалення",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "DELETE",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/items/{{itemId}}",
+          "raw": "{{baseUrl}}/items/{{itemIdDelete}}",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "items",
-            "{{itemId}}"
+            "{{itemIdDelete}}"
           ]
         }
       },
@@ -478,17 +687,45 @@
     },
     {
       "name": "пошук без ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
         "url": {
-          "raw": ""
+          "raw": "{{baseUrl}}/search",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "search"
+          ]
         }
       },
       "response": []
     },
     {
       "name": "невідомий шлях",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -506,6 +743,17 @@
     },
     {
       "name": "пошук з фото",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -530,6 +778,45 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "створення об'єкта для видалення",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"itemIdDelete\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "name",
+              "value": "для видалення",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/items",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "items"
+          ]
+        }
+      },
+      "response": []
     }
   ],
   "variable": [
@@ -543,6 +830,10 @@
     },
     {
       "key": "itemIdБезФото",
+      "value": ""
+    },
+    {
+      "key": "itemIdDelete",
       "value": ""
     }
   ]
