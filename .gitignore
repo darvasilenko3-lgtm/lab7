@@ -3,3 +3,7 @@ node_modules/
 photos/
 *.log
 .vs/
+ big.photo.jpg
+ check.jpg
+ photo2.jpg
+ test.txt
