@@ -20,10 +20,12 @@ services:
     ports:
       - "3000:3000"
       - "127.0.0.1:9229:9229"
+    environment:
+      - CHOKIDAR_USEPOLLING=true
     volumes:
-      - ./:/app                 # bind mount: зміни коду одразу видно в контейнері
-      - /app/node_modules       # анонімний том, щоб не затирати node_modules з образу
-      - photos:/data/photos     # фото переживають перезапуск контейнерів
+      - ./:/app
+      - /app/node_modules
+      - photos:/data/photos
     command: sh -c "exec npx nodemon --inspect=0.0.0.0:9229 src/index.js --host $$SERVER_HOST --port $$SERVER_PORT --photo-dir $$PHOTO_DIR"
 
 volumes:
