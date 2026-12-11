@@ -188,7 +188,7 @@ router.route('/items/:id/photo')
     .all(methodNotAllowed(['GET', 'PUT']));
 
 router.route('/forms/search')
-    .get((req, res) => res.sendFile(path.join(PUBLIC_DIR, 'search.html')))
+    .get((req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'search.html')))
     .all(methodNotAllowed(['GET']));
 
 router.route('/search')
@@ -214,5 +214,7 @@ router.route('/search')
         res.json(item);
     })
     .all(methodNotAllowed(['GET']));
+
+    //зміна змісту файла для частини 4
 
 module.exports = router;

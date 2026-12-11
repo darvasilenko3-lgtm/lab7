@@ -111,3 +111,95 @@ paths:
         '405': { $ref: '#/components/responses/Error' }
   /items/{id}/photo:
     parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      summary: Отримати фото речі
+      responses:
+        '200':
+          description: Файл зображення
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+            image/png:
+              schema: { type: string, format: binary }
+            image/gif:
+              schema: { type: string, format: binary }
+            image/webp:
+              schema: { type: string, format: binary }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+    put:
+      summary: Замінити фото речі (старий файл видаляється)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo]
+              properties:
+                photo: { type: string, format: binary }
+      responses:
+        '200':
+          description: Оновлена річ з новим photo_url
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Item' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+  /search:
+    get:
+      summary: Пошук речі за ID
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: includePhoto
+          in: query
+          required: false
+          description: Присутність параметра (значення не важливе) додає photo_url
+          schema: { type: string }
+      responses:
+        '200':
+          description: Річ (JSON) або HTML-сторінка з результатом
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Item' }
+            text/html:
+              schema: { type: string }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+components:
+  schemas:
+    Item:
+      type: object
+      required: [id, name, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, maxLength: 200 }
+        description: { type: string, nullable: true }
+        photo_url: { type: string, format: uri, nullable: true }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, example: item_not_found }
+            message: { type: string, example: Річ не знайдено }
+  responses:
+    Error:
+      description: Помилка
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
